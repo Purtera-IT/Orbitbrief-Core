@@ -277,6 +277,9 @@ def view(envelope: dict[str, Any]) -> dict[str, Any]:
         "answered_in_deal": w.get("answered_in_deal") or [],
         "decided_by": brief.get("decided_by") or {},
         "left_out": (brief.get("left_out") or {}).get("count"),
+        # parser-os c3_suggest's fixes (where the deal's own lines disagree with what the quote used),
+        # copied as written: the SOW page's Accept/Reject panel reads them here. Decides nothing.
+        "suggestions": [s for s in (brief.get("suggestions") or []) if isinstance(s, dict)],
     }
 
 
