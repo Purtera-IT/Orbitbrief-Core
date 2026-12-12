@@ -76,3 +76,11 @@ def test_polish_leaves_the_heads_brief_alone():
 
     h = SimpleNamespace(executive_summary={"source": "c3_brief", "headline": "Install three cameras."})
     assert apply_exec_summary(h, {}, chat_client=object()) is h
+
+
+def test_view_carries_the_compiles_suggestions():
+    env = {"c3_brief": {"written": {"summary": "s"},
+                        "suggestions": [{"id": "sg_sites_a1", "key": "sites", "value": 12}, "junk"]}}
+    v = c.view(env)
+    assert v["suggestions"] == [{"id": "sg_sites_a1", "key": "sites", "value": 12}]
+    assert c.view({"c3_brief": {"written": {"summary": "s"}}})["suggestions"] == []
