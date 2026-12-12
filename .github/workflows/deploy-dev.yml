@@ -62,10 +62,29 @@ jobs:
         run: |
           cp -r Orbitbrief-Core/orbitbrief-core-worker ./
 
-      - name: Clone parser-os at pinned ref
-        run: |
-          git clone --depth 1 --branch ${{ env.PARSER_OS_REF }} \
-            ${{ env.PARSER_OS_REPO }} parser-os
+      # parser-os is internal: an unauthenticated clone fails "Repository not
+      # found" and nothing deploys (broken this way since 2026-10-26).
+      # Preferred: a GitHub App with Contents: read on parser-os, set as repo
+      # variable PARSER_OS_APP_ID + secret PARSER_OS_APP_KEY (token minted per
+      # run, never expires). Fallback: the GH_REPO_TOKEN PAT. Same as
+      # parser-os-worker's deploy.
+      - name: Token for parser-os (GitHub App)
+        id: pos_app
+        if: ${{ vars.PARSER_OS_APP_ID != '' }}
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.PARSER_OS_APP_ID }}
+          private-key: ${{ secrets.PARSER_OS_APP_KEY }}
+          owner: Purtera-IT
+          repositories: parser-os
+
+      - name: Checkout parser-os at pinned ref
+        uses: actions/checkout@v4
+        with:
+          repository: Purtera-IT/parser-os
+          ref: ${{ env.PARSER_OS_REF }}
+          path: parser-os
+          token: ${{ steps.pos_app.outputs.token || secrets.GH_REPO_TOKEN }}
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
